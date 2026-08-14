@@ -1,5 +1,5 @@
 # jarvis voice assistant
-my local ai assistant that runs on windows. i used groq and llama 3.1 to make him smart. he can open apps, check battery, and talk back.
+my local ai assistant that runs on windows. i used groq and llama 3.1 to make him smart. he can open apps, check battery, and talk back, operate system level tasks.
 
 
 What is it? - A voice-activated Windows assistant using Groq LLM.

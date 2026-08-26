@@ -1,5 +1,6 @@
 import os
 import sys
+import threading
 import keyboard
 import listener
 import brain
@@ -40,18 +41,30 @@ def main():
     # press windows+ctrl+j to toggle the logs window
     keyboard.add_hotkey('windows+ctrl+j', toggle_console)
     
-    # say something when jarvis turns on    speaker.speak("Jarvis is online and on standby in the background, Sir.")
+    # say something when jarvis turns on
+    print("[System] Jarvis is online and on standby in the background.")
+    
+    # Event to handle interruptible wake
+    jarvis_wake_event = threading.Event()
+    
+    def wake_jarvis():
+        """Interrupts any current speech and triggers the listener instantly."""
+        speaker.stop()
+        jarvis_wake_event.set()
+        
+    # Bind the instant wake hotkey
+    keyboard.add_hotkey('ctrl+alt+shift+j', wake_jarvis)
     
     while True:
-        # wait for me to press the hotkey
-        keyboard.wait('ctrl+alt+shift+j')
+        # wait for the wake event to be triggered
+        jarvis_wake_event.wait()
+        jarvis_wake_event.clear()
         
         # convo starts here
         if not os.environ.get('GROQ_API_KEY') and not os.path.exists(".env"):
             speaker.speak("Sir, I cannot find your API key.")
             continue
 
-        speaker.speak("Yes, Sir? Jarvis here.")
         active_conversation = True
         is_first_command = True
         
@@ -76,10 +89,17 @@ def main():
                 speaker.speak("Understood, Sir. Returning to standby mode.")
                 active_conversation = False
                 continue 
+                
+            # If the wake event was triggered while we were processing, cancel and restart
+            if jarvis_wake_event.is_set():
+                break
 
             # step 3: get response and speak it
             response = brain.generate_response(text)
-            speaker.speak(response)
+            
+            # Speak unless interrupted
+            if not jarvis_wake_event.is_set():
+                speaker.speak(response)
             
             # if it was an action then go back to standby 
             if is_action:

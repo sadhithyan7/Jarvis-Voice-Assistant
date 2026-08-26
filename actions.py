@@ -113,3 +113,17 @@ def set_system_volume(level):
     except Exception as e:
         print(f"[Actions Error - Volume]: {e}")
         return "I encountered an error trying to change the volume, Sir."
+
+def take_screenshot(filename="temp_screen.png"):
+    """Captures the current screen contents and saves it to a file, returning the absolute path."""
+    try:
+        import pyautogui
+        filepath = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
+        screenshot = pyautogui.screenshot()
+        screenshot.save(filepath)
+        print(f"[Actions] Screenshot saved to: {filepath}")
+        return filepath
+    except Exception as e:
+        print(f"[Actions Error - Screenshot]: {e}")
+        return None
+

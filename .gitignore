@@ -41,6 +41,7 @@ env/
 
 
 *.log
+*.db
 response_audio.mp3
 
 .DS_Store
